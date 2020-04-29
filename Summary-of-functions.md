@@ -45,7 +45,10 @@ DS
 
 ## Basic operations
 
+### Filter rows
+
 | Operation | Code | Comments |
 | - | - | - |
 | Filter rows using indices | `(ds/select-rows DS [2 3])` | |
-| Discard rows using indices | `(ds/drop-rows DS (range 2 7))` | |
+| Discard rows using indices | `(ds/drop-rows DS (range 2 7))` | also `remove-rows` |
+| Filter rows using a logical expression | `(ds/filter-column #(> ^long % 5) :V2 DS)`<br>`(ds/filter-column #{\A \C} :V4 DS)` | |
