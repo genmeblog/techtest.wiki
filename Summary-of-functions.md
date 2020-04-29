@@ -60,21 +60,81 @@ Discard rows using indices (also `remove-rows`)
 (ds/drop-rows DS (range 2 7)) 
 ```
 
-Filter rows using a logical expression (single column): `(ds/filter-column #(> ^long % 5) :V2 DS)` or `(ds/filter-column #{\A \C} :V4 DS)`
-| Filter rows using multiple conditions | `(ds/filter #(and (= (:V1 %) 1) (= (:V4 %) \A)) DS)` | |
-| Filter unique rows | `(ds/unique-by identity DS :column-name-seq (ds/column-names DS))`<br>`(ds/unique-by identity DS :column-name-seq [:V1 :V4])` | |
-| Discard rows with missing values | `(ds/drop-rows DS (ds/missing DS))` | Missing works on whole dataset, to select columns, first create dataset with selected columns. |
-| 3 random rows | `(ds/sample 3 DS)` | |
-| N/2 random rows | `(ds/sample (/ (ds/row-count DS) 2) DS)` | |
-| Top N entries | `(->> (m/rank (map - (DS :V1)) :dense)<br>(filter-by-external-values->indices #(< ^long % 1))<br>(ds/select-rows DS))` | `rank` calculation is defined in `fastmath` library |
-| Select by regex | `(ds/filter #(re-matches #"^B" (str (:V4 %))) DS)` | |
-| Range selection | `(ds/filter (comp (partial m/between? 3 5) :V2) DS)` | `between?` defined in `fastmath` |
-| Range selection (pure clj) | `(ds/filter (comp #(< 3 % 5) :V2) DS)` | |
+Filter rows using a logical expression (single column)
+
+```clojure
+(ds/filter-column #(> ^long % 5) :V2 DS)
+(ds/filter-column #{\A \C} :V4 DS)
+```
+
+Filter rows using multiple conditions
+
+```clojure
+(ds/filter #(and (= (:V1 %) 1) (= (:V4 %) \A)) DS)
+```
+
+Filter unique rows
+
+```clojure
+(ds/unique-by identity DS :column-name-seq (ds/column-names DS))
+(ds/unique-by identity DS :column-name-seq [:V1 :V4])
+```
+
+Discard rows with missing values (`missing` works on whole dataset, to select columns first create dataset with selected columns)
+
+```clojure
+(ds/drop-rows DS (ds/missing DS))
+```
+
+3 random rows
+
+```clojure
+(ds/sample 3 DS)
+```
+
+N/2 random rows
+
+```clojure
+(ds/sample (/ (ds/row-count DS) 2) DS)
+```
+
+Top N entries (`rank` calculation is defined in `fastmath` library)
+
+```clojure
+(->> (m/rank (map - (DS :V1)) :dense)
+     (filter-by-external-values->indices #(< ^long % 1))
+     (ds/select-rows DS))
+```
+
+Select by regex 
+
+```clojure
+(ds/filter #(re-matches #"^B" (str (:V4 %))) DS)
+```
+
+Selection by range (`between?` defined in `fastmath`)
+
+```clojure
+(ds/filter (comp (partial m/between? 3 5) :V2) DS)
+```
+
+Range selection (pure clj)
+
+```clojure
+(ds/filter (comp #(< 3 % 5) :V2) DS)
+```
 
 ### Sort rows
 
-| Operation | Code | Comments |
-| - | - | - |
-| Sort rows by column | `(ds/sort-by-column :V3 DS)` | |
-| Sort rows by column using indices | `(ds/select-rows DS (m/order (DS :V3)))` | `order` is defined in `fastmath` |
+Sort rows by column
+
+```clojure
+(ds/sort-by-column :V3 DS)
+```
+
+Sort rows by column using indices (`order` is defined in `fastmath`)
+
+```clojure
+(ds/select-rows DS (m/order (DS :V3)))
+```
  
