@@ -156,3 +156,249 @@ Sort rows in decreasing order
 (ds/select-rows DS (m/order (DS :V3) true))
 ```
 
+Sort rows based on several columns
+
+```clojure
+(sort-by-columns-with-orders [:V1 :V2] [:asc :desc] DS)
+```
+
+### Select columns
+
+Select one column using an index (DS is `seqable`)
+
+```clojure
+(nth (seq DS) 2)
+(seq (nth (seq DS) 2))
+```
+
+Select one column using column name
+
+```clojure
+(ds/select-columns DS [:V2]) ;; returns dataset
+(ds/select DS [:V2] :all)
+(DS :V2) ;; returns column type
+(seq (DS :V2)) ;; returns sequence
+(dtype/->reader (DS :V2)) ;; datatype reader (lazy sequence generator)
+(ds/column DS :V2) ;; returns column
+```
+
+Select several columns
+
+```clojure
+(ds/select-columns DS [:V2 :V3 :V4])
+(ds/select DS [:V2 :V3 :V4] :all)
+```
+
+Exclude columns
+
+```clojure
+(ds/drop-columns DS [:V2 :V3])
+```
+
+Reorder columns
+
+```clojure
+(->> (distinct (conj (ds/column-names DS) :V4))
+     (ds/select-columns DS))
+```
+
+Filter column names
+
+```clojure
+(->> (ds/column-names DS)
+     (filter #(str/starts-with? (name %) "V"))
+     (ds/select-columns DS))
+(->> (ds/column-names DS)
+     (filter #(str/ends-with? (name %) "3"))
+     (ds/select-columns DS))
+(->> (ds/column-names DS)
+     (filter #(re-matches #".2" (name %)))
+     (ds/select-columns DS))
+(->> (ds/column-names DS)
+     (filter #{:V1 :X})
+     (ds/select-columns DS))
+```
+
+### Summarise data
+
+Summarise one column
+
+```clojure
+(dfn/sum (DS :V1)) ;; value
+(reduce + (DS :V1)) ;; value
+(aggregate->dataset [#(dfn/sum (% :V1))] DS) ;; dataset
+(aggregate->dataset {:sumV1 #(dfn/sum (% :V1))} DS) ;; dataset
+```
+
+Summarise several columns
+
+```clojure
+(aggregate->dataset [#(dfn/sum (% :V1))
+                     #(dfn/standard-deviation (% :V3))] DS)
+```
+
+Summarise several columns and assign column names
+
+```clojure
+(aggregate->dataset {:sumv1 #(dfn/sum (% :V1))
+                     :sdv3 #(dfn/standard-deviation (% :V3))} DS)
+
+```
+
+Summarise a subset of rows
+
+```clojure
+(-> DS
+    (ds/select-rows (range 4))
+    (->> (aggregate->dataset [#(dfn/sum (% :V1))])))
+```
+
+First/last/nth element from column
+
+```clojure
+(first (DS :V3))
+(last (DS :V3))
+(nth (DS :V3) 5)
+```
+
+Number of distinct rows
+
+```clojure
+(count (col/unique (DS :V3)))
+(ds/row-count (ds/unique-by identity DS))
+```
+
+### Add/update/delete columns
+
+Modify a column
+
+```clojure
+(ds/update-column DS :V1 #(map (fn [v] (m/pow v 2)) %))
+```
+
+Modify a column using reader
+
+```clojure
+(ds/update-column DS :V1 #(-> (dtype/->reader % :float64)
+                              (dfn/pow 2)))
+```
+
+Add one column
+
+```clojure
+(ds/add-or-update-column DS :v5 (dfn/log (DS :V1)))
+```
+
+Add several columns
+
+```clojure
+(-> DS
+    (ds/add-or-update-column :v6 (dfn/sqrt (DS :V1)))
+    (ds/add-or-update-column :v7 (take (ds/row-count DS) (repeat "X"))))
+```
+
+Create one column and remove the others
+
+```clojure
+(ds/new-dataset [(col/new-column :v8 (dfn/+ (DS :V3) 1))])
+```
+
+Remove one column
+
+```clojure
+(ds/remove-column DS :v5)
+```
+
+Remove several columns
+
+```clojure
+(ds/drop-columns DS [:v6 :v7])
+(ds/drop-columns DS cols)
+```
+
+Replace values for rows matching a condition
+
+```clojure
+(ds/update-column DS :V2 #(map (fn [^long v]
+                                   (if (< v 4) 0 v)) %))
+```
+
+### by
+
+By group
+
+```clojure
+(group-by-columns-or-fn-and-aggregate [:V4] {:sumV2 #(dfn/sum (% :V2))} DS)
+```
+
+By several groups
+
+```clojure
+(->> (group-by-columns-or-fn-and-aggregate [:V4 :V1] {:sumV2 #(dfn/sum (% :V2))} DS)
+     (sort-by-columns-with-orders [:V4 :V1]))
+```
+
+Calling function in by
+
+```clojure
+(->> (ds/update-column DS :V4 #(map str/lower-case %))
+     (group-by-columns-or-fn-and-aggregate [:V4] {:sumV1 #(dfn/sum (% :V1))})
+     (ds/sort-by-column :V4))
+```
+
+Assigning column name in by
+
+```clojure
+(-> (ds/update-column DS :V4 #(map str/lower-case %))
+    (ds/rename-columns {:V4 :abc})
+    (->> (group-by-columns-or-fn-and-aggregate [:abc] {:sumV1 #(dfn/sum (% :V1))})
+         (ds/sort-by-column :abc)))
+```
+
+Using a condition in by
+
+```clojure
+(group-by-columns-or-fn-and-aggregate #(= (% :V4) \A)
+                                      {:sumV1 #(dfn/sum (% :V1))}
+                                      DS)
+```
+
+By on a subset of rows
+
+```clojure
+(->> (ds/select-rows DS (range 5))
+     (group-by-columns-or-fn-and-aggregate [:V4] {:sumV1 #(dfn/sum (% :V1))})
+     (ds/sort-by-column :V4))
+```
+
+Count number of observations for each group
+
+```clojure
+(group-by-columns-or-fn-and-aggregate [:V4] {:N ds/row-count} DS)
+(map-v ds/row-count (ds/group-by-column :V4 DS))
+(->> (vals (ds/group-by-column :V4 DS))
+     (map ds/row-count))
+```
+
+Add a column with number of observations for each group
+
+```clojure
+(->> (ds/group-by identity DS [:V1])
+     (vals)
+     (map (fn [ds]
+            (let [rcnt (ds/row-count ds)]
+              (ds/new-column ds :n (repeat rcnt rcnt)))))
+     (apply ds/concat)
+     (sort-by-columns-with-orders [:V2 :V4]))
+```
+
+Retrieve the first/last/nth observation for each group
+
+```clojure
+(->> (group-by-columns-or-fn-and-aggregate [:V4] {:v #(first (% :V2))} DS)
+     (ds/sort-by-column :V4))
+(->> (group-by-columns-or-fn-and-aggregate [:V4] {:v #(last (% :V2))} DS)
+     (ds/sort-by-column :V4))
+(->> (group-by-columns-or-fn-and-aggregate [:V4] {:v #(nth (% :V2) 1)} DS)
+     (ds/sort-by-column :V4))
+```
