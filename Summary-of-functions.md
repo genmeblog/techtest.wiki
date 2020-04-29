@@ -12,6 +12,7 @@ Some helper functions are created to perform certain operations, they are placed
 | `aggregate->dataset` | convert result of `aggregate` to a dataset |
 | `group-by-columns-or-fn-and-aggregate` | group dataset by column(s) or fn and aggregate, returns dataset |
 | `sort-by-columns-with-orders` | sort-by columns with given order (`:asc` or `:desc`) |
+| filter-by-external-values->indices | filter sequence and return selected indices |
 | `map-v` | apply fn to values of map, returns map |
 
 All functions are not optimized and should be rewritten to use tech.ml.dataset internal functions. Issues are filled already.
@@ -51,4 +52,21 @@ DS
 | - | - | - |
 | Filter rows using indices | `(ds/select-rows DS [2 3])` | |
 | Discard rows using indices | `(ds/drop-rows DS (range 2 7))` | also `remove-rows` |
-| Filter rows using a logical expression | `(ds/filter-column #(> ^long % 5) :V2 DS)`<br>`(ds/filter-column #{\A \C} :V4 DS)` | |
+| Filter rows using a logical expression (single column) | `(ds/filter-column #(> ^long % 5) :V2 DS)`<br>`(ds/filter-column #{\A \C} :V4 DS)` | |
+| Filter rows using multiple conditions | `(ds/filter #(and (= (:V1 %) 1) (= (:V4 %) \A)) DS)` | |
+| Filter unique rows | `(ds/unique-by identity DS :column-name-seq (ds/column-names DS))`<br>`(ds/unique-by identity DS :column-name-seq [:V1 :V4])` | |
+| Discard rows with missing values | `(ds/drop-rows DS (ds/missing DS))` | Missing works on whole dataset, to select columns, first create dataset with selected columns. |
+| 3 random rows | `(ds/sample 3 DS)` | |
+| N/2 random rows | `(ds/sample (/ (ds/row-count DS) 2) DS)` | |
+| Top N entries | `(->> (m/rank (map - (DS :V1)) :dense)<br>(filter-by-external-values->indices #(< ^long % 1))<br>(ds/select-rows DS))` | `rank` calculation is defined in `fastmath` library |
+| Select by regex | `(ds/filter #(re-matches #"^B" (str (:V4 %))) DS)` | |
+| Range selection | `(ds/filter (comp (partial m/between? 3 5) :V2) DS)` | `between?` defined in `fastmath` |
+| Range selection (pure clj) | `(ds/filter (comp #(< 3 % 5) :V2) DS)` | |
+
+### Sort rows
+
+| Operation | Code | Comments |
+| - | - | - |
+| Sort rows by column | `(ds/sort-by-column :V3 DS)` | |
+| Sort rows by column using indices | `(ds/select-rows DS (m/order (DS :V3)))` | `order` is defined in `fastmath` |
+ 
