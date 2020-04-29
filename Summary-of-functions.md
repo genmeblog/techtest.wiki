@@ -48,11 +48,11 @@ DS
 
 ### Filter rows
 
-| Operation | Code | Comments |
-| - | - | - |
-| Filter rows using indices | `(ds/select-rows DS [2 3])` | |
-| Discard rows using indices | `(ds/drop-rows DS (range 2 7))` | also `remove-rows` |
-| Filter rows using a logical expression (single column) | `(ds/filter-column #(> ^long % 5) :V2 DS)`<br>`(ds/filter-column #{\A \C} :V4 DS)` | |
+Filter rows using indices: `(ds/select-rows DS [2 3])`
+
+Discard rows using indices: `(ds/drop-rows DS (range 2 7))` (also `remove-rows`)
+
+Filter rows using a logical expression (single column): `(ds/filter-column #(> ^long % 5) :V2 DS)` or `(ds/filter-column #{\A \C} :V4 DS)`
 | Filter rows using multiple conditions | `(ds/filter #(and (= (:V1 %) 1) (= (:V4 %) \A)) DS)` | |
 | Filter unique rows | `(ds/unique-by identity DS :column-name-seq (ds/column-names DS))`<br>`(ds/unique-by identity DS :column-name-seq [:V1 :V4])` | |
 | Discard rows with missing values | `(ds/drop-rows DS (ds/missing DS))` | Missing works on whole dataset, to select columns, first create dataset with selected columns. |
