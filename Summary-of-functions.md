@@ -47,4 +47,5 @@ DS
 
 | Operation | Code | Comments |
 | - | - | - |
-|  |  | |
+| Filter rows using indices | `(ds/select-rows DS [2 3])` | |
+| Discard rows using indices | `(ds/drop-rows DS (range 2 7))` | |
