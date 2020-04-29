@@ -12,14 +12,25 @@ Some helper functions are created to perform certain operations, they are placed
 | `aggregate->dataset` | convert result of `aggregate` to a dataset |
 | `group-by-columns-or-fn-and-aggregate` | group dataset by column(s) or fn and aggregate, returns dataset |
 | `sort-by-columns-with-orders` | sort-by columns with given order (`:asc` or `:desc`) |
-| filter-by-external-values->indices | filter sequence and return selected indices |
+| `filter-by-external-values->indices` | filter sequence and return selected indices |
 | `map-v` | apply fn to values of map, returns map |
 
 All functions are not optimized and should be rewritten to use tech.ml.dataset internal functions. Issues are filled already.
 
-## Dataset creation
+Namespaces used
 
-Dataset used in all snippets.
+| Alias | Namespace |
+| - | - |
+| `ds` | `tech.ml.dataset` |
+| `col` | `tech.ml.dataset.column` |
+| `dfn` | `tech.v2.datatype.functional` |
+| `dtype` | `tech.v2.datatype` |
+| `m` | `fastmath.core` |
+| `str` | `clojure.string` |
+
+## Dataset
+
+Dataset used in all snippets
 
 ```clojure
 (def DS (ds/name-values-seq->dataset {:V1 (take 9 (cycle [1 2]))
@@ -137,4 +148,11 @@ Sort rows by column using indices (`order` is defined in `fastmath`)
 ```clojure
 (ds/select-rows DS (m/order (DS :V3)))
 ```
- 
+
+Sort rows in decreasing order
+
+```clojure
+(ds/sort-by-column :V3 (comp - compare) DS)
+(ds/select-rows DS (m/order (DS :V3) true))
+```
+
