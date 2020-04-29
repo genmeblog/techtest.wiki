@@ -15,7 +15,7 @@ Some helper functions are created to perform certain operations, they are placed
 | `filter-by-external-values->indices` | filter sequence and return selected indices |
 | `apply-to-columns` | apply function to all columns, returns dataset |
 | `map-v` | apply fn to values of map, returns map |
-| `my-min`, `my-max` | dfn versions doesn't work on string type |
+| `my-min`, `my-max` | `dfn` versions don't work on string type |
 
 All functions are not optimized and should be rewritten to use tech.ml.dataset internal functions. Issues are filled already.
 
