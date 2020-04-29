@@ -48,9 +48,17 @@ DS
 
 ### Filter rows
 
-Filter rows using indices: `(ds/select-rows DS [2 3])`
+Filter rows using indices
 
-Discard rows using indices: `(ds/drop-rows DS (range 2 7))` (also `remove-rows`)
+```clojure
+(ds/select-rows DS [2 3])
+```
+
+Discard rows using indices (also `remove-rows`)
+
+```clojure
+(ds/drop-rows DS (range 2 7)) 
+```
 
 Filter rows using a logical expression (single column): `(ds/filter-column #(> ^long % 5) :V2 DS)` or `(ds/filter-column #{\A \C} :V4 DS)`
 | Filter rows using multiple conditions | `(ds/filter #(and (= (:V1 %) 1) (= (:V4 %) \A)) DS)` | |
