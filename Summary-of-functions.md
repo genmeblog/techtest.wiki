@@ -1,4 +1,4 @@
-# Functionality of tech.ml.dataset version 2.0-beta30
+# Functionality of tech.ml.dataset version 2.0-beta33
 
 Based on article: https://atrebas.github.io/post/2019-03-03-datatable-dplyr/#addupdatedelete-columns
 
@@ -89,8 +89,8 @@ Filter rows using multiple conditions
 Filter unique rows
 
 ```clojure
-(ds/unique-by identity DS :column-name-seq (ds/column-names DS))
-(ds/unique-by identity DS :column-name-seq [:V1 :V4])
+(ds/unique-by identity {:column-name-seq (ds/column-names DS)} DS)
+(ds/unique-by identity {:column-name-seq [:V1 :V4]} DS)
 ```
 
 Discard rows with missing values (`missing` works on whole dataset, to select columns first create dataset with selected columns)
@@ -385,7 +385,7 @@ Count number of observations for each group
 Add a column with number of observations for each group
 
 ```clojure
-(->> (ds/group-by identity DS [:V1])
+(->> (ds/group-by identity [:V1] DS)
      (vals)
      (map (fn [ds]
             (let [rcnt (ds/row-count ds)]
