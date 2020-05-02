@@ -404,3 +404,66 @@ Retrieve the first/last/nth observation for each group
 (->> (group-by-columns-or-fn-and-aggregate [:V4] {:v #(nth (% :V2) 1)} DS)
      (ds/sort-by-column :V4))
 ```
+
+## Going further
+
+### Advanced columns manipulation
+
+Summarise all the columns
+
+```clojure
+(apply-to-columns my-max :all DS)
+```
+
+Summarise several columns
+
+```clojure
+(apply-to-columns dfn/mean [:V1 :V2] DS)
+```
+
+Summarise several columns by group
+
+```clojure
+(->> DS
+     (group-by-columns-or-fn-and-aggregate [:V4] {:V1 #(dfn/mean (% :V1))
+                                                  :V2 #(dfn/mean (% :V2))})
+     (ds/sort-by-column :V4))
+```
+
+Summarise with more than one function by group
+
+```clojure
+(->> DS
+     (group-by-columns-or-fn-and-aggregate [:V4] {:V1-mean #(dfn/mean (% :V1))
+                                                  :V2-mean #(dfn/mean (% :V2))
+                                                  :V1-sum #(dfn/sum (% :V1))
+                                                  :V2-sum #(dfn/sum (% :V2))})
+     (ds/sort-by-column :V4))
+```
+
+Summarise using a condition
+
+```clojure
+(def cols (->> DS
+               (ds/columns)
+               (map meta)
+               (filter (comp #{:float64} :datatype))
+               (map :name)))
+
+(apply-to-columns dfn/mean cols DS)
+```
+
+Modify all the columns
+
+```clojure
+(ds/update-columns DS (ds/column-names DS) reverse)
+```
+
+Modify several columns (dropping the others)
+
+```clojure
+(->> (ds/select-columns DS [:V1 :V2])
+     (apply-to-columns dfn/sqrt :all))
+(->> (ds/drop-columns DS [:V4])
+     (apply-to-columns dfn/exp :all))
+```
