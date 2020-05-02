@@ -467,3 +467,49 @@ Modify several columns (dropping the others)
 (->> (ds/drop-columns DS [:V4])
      (apply-to-columns dfn/exp :all))
 ```
+
+Modify several columns (keeping the others)
+
+```clojure
+(def DS (apply-to-columns dfn/sqrt [:V1 :V2] DS))
+(def DS (apply-to-columns #(dfn/pow % 2.0) [:V1 :V2] DS))
+```
+
+Modify columns using a condition (dropping the others)
+
+```clojure
+(def cols (->> DS
+               (ds/columns)
+               (map meta)
+               (filter (comp #(= :float64 %) :datatype))
+               (map :name)))
+
+(->> (ds/select-columns DS cols)
+     (apply-to-columns #(dfn/- % 1) cols))
+```
+
+Modify columns using a condition (keeping the others)
+
+```clojure
+(def DS (apply-to-columns #(dtype/->reader % :int64) [:V1 :V2] DS))
+```
+
+Use a complex expression
+
+```clojure
+(->> (ds/group-by-column :V4 DS)
+     (vals)
+     (map #(ds/head 2 %))
+     (map #(ds/add-or-update-column % :V2 (repeat (ds/row-count %) "X")))
+     (apply ds/concat))
+```
+
+Use multiple expressions (with DT[,{j}])
+
+```clojure
+(let [x (dfn/+ (DS :V1) (dfn/sum (DS :V2)))]
+  (println (DS :V1))
+  (println (dfn/descriptive-stats (DS :V2)))
+  (ds/name-values-seq->dataset {:A (map inc (range (ds/row-count DS)))
+                                :B x}))
+```
